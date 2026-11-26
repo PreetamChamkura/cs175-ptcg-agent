@@ -1,0 +1,43 @@
+agents: ['Random', 'Rule-based', 'BC (seed 0)', 'BC (seed 1)', 'BC (seed 2)', 'PPO scratch (seed 0)', 'PPO scratch (seed 1)', 'PPO scratch (seed 2)', 'PPO from BC (seed 0)', 'PPO from BC (seed 1)', 'PPO from BC (seed 2)', 'PPO scratch + shaping (seed 0)', 'PPO scratch + shaping (seed 1)']
+Random                       vs Random     : 0.472 [0.429, 0.516]  (first 0.52 / second 0.43)
+Random                       vs Rule-based : 0.048 [0.032, 0.070]  (first 0.06 / second 0.04)
+Rule-based                   vs Random     : 0.954 [0.932, 0.969]  (first 0.97 / second 0.94)
+Rule-based                   vs Rule-based : 0.522 [0.478, 0.565]  (first 0.67 / second 0.37)
+BC (seed 0)                  vs Random     : 0.954 [0.932, 0.969]  (first 0.96 / second 0.95)
+BC (seed 0)                  vs Rule-based : 0.494 [0.450, 0.538]  (first 0.65 / second 0.34)
+BC (seed 1)                  vs Random     : 0.940 [0.916, 0.958]  (first 0.95 / second 0.93)
+BC (seed 1)                  vs Rule-based : 0.528 [0.484, 0.571]  (first 0.69 / second 0.37)
+BC (seed 2)                  vs Random     : 0.932 [0.906, 0.951]  (first 0.97 / second 0.89)
+BC (seed 2)                  vs Rule-based : 0.462 [0.419, 0.506]  (first 0.60 / second 0.33)
+PPO scratch (seed 0)         vs Random     : 0.850 [0.816, 0.879]  (first 0.88 / second 0.82)
+PPO scratch (seed 0)         vs Rule-based : 0.530 [0.486, 0.573]  (first 0.61 / second 0.45)
+PPO scratch (seed 1)         vs Random     : 0.764 [0.725, 0.799]  (first 0.80 / second 0.73)
+PPO scratch (seed 1)         vs Rule-based : 0.494 [0.450, 0.538]  (first 0.61 / second 0.38)
+PPO scratch (seed 2)         vs Random     : 0.730 [0.689, 0.767]  (first 0.70 / second 0.76)
+PPO scratch (seed 2)         vs Rule-based : 0.370 [0.329, 0.413]  (first 0.39 / second 0.35)
+PPO from BC (seed 0)         vs Random     : 0.878 [0.846, 0.904]  (first 0.90 / second 0.86)
+PPO from BC (seed 0)         vs Rule-based : 0.560 [0.516, 0.603]  (first 0.66 / second 0.46)
+PPO from BC (seed 1)         vs Random     : 0.872 [0.840, 0.898]  (first 0.88 / second 0.87)
+PPO from BC (seed 1)         vs Rule-based : 0.422 [0.379, 0.466]  (first 0.44 / second 0.40)
+PPO from BC (seed 2)         vs Random     : 0.820 [0.784, 0.851]  (first 0.84 / second 0.80)
+PPO from BC (seed 2)         vs Rule-based : 0.494 [0.450, 0.538]  (first 0.59 / second 0.40)
+PPO scratch + shaping (seed 0) vs Random     : 0.834 [0.799, 0.864]  (first 0.84 / second 0.83)
+PPO scratch + shaping (seed 0) vs Rule-based : 0.498 [0.454, 0.542]  (first 0.57 / second 0.42)
+PPO scratch + shaping (seed 1) vs Random     : 0.676 [0.634, 0.716]  (first 0.67 / second 0.68)
+PPO scratch + shaping (seed 1) vs Rule-based : 0.474 [0.431, 0.518]  (first 0.51 / second 0.44)
+PPO scratch (seed 0)         vs BC (seed 0)                 : 0.534 [0.490, 0.577]
+PPO from BC (seed 0)         vs BC (seed 0)                 : 0.584 [0.540, 0.626]
+PPO scratch + shaping (seed 0) vs BC (seed 0)                 : 0.454 [0.411, 0.498]
+PPO from BC (seed 0)         vs PPO scratch (seed 0)        : 0.582 [0.538, 0.624]
+PPO scratch + shaping (seed 0) vs PPO scratch (seed 0)        : 0.484 [0.440, 0.528]
+PPO scratch + shaping (seed 0) vs PPO from BC (seed 0)        : 0.402 [0.360, 0.446]
+PPO scratch (seed 1)         vs BC (seed 1)                 : 0.444 [0.401, 0.488]
+PPO from BC (seed 1)         vs BC (seed 1)                 : 0.472 [0.429, 0.516]
+PPO scratch + shaping (seed 1) vs BC (seed 1)                 : 0.424 [0.381, 0.468]
+PPO from BC (seed 1)         vs PPO scratch (seed 1)        : 0.522 [0.478, 0.565]
+PPO scratch + shaping (seed 1) vs PPO scratch (seed 1)        : 0.496 [0.452, 0.540]
+PPO scratch + shaping (seed 1) vs PPO from BC (seed 1)        : 0.476 [0.433, 0.520]
+PPO scratch (seed 2)         vs BC (seed 2)                 : 0.422 [0.379, 0.466]
+PPO from BC (seed 2)         vs BC (seed 2)                 : 0.464 [0.421, 0.508]
+PPO from BC (seed 2)         vs PPO scratch (seed 2)        : 0.578 [0.534, 0.621]
+done in 3.1 min -> results/eval.json

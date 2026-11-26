@@ -1,0 +1,10 @@
+.venv/
+scratch/
+__pycache__/
+*.pyc
+# engine card data and generated datasets are not redistributed (competition rules)
+ptcg/data/
+runs/
+data/
+submission/
+submission.tar.gz
