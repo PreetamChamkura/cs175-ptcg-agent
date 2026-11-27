@@ -33,6 +33,13 @@ half going second, reported with a 95% Wilson score interval.
   * They beat their own BC starting point head-to-head **0.631** [0.606,
     0.655].
   * They beat scratch PPO at the same budget **0.545** [0.519, 0.570].
+* **The gain over the expert replicates on fresh seeds, but it is smaller.**
+  I wrote down a checkpoint-selection rule before training three new seeds
+  (new BC models and new PPO runs, §3.7). The selected checkpoints win
+  **0.578** [0.553, 0.603] against the expert and 0.580 against their own BC
+  models on 1,500 held-out games. The 500k rule on its own gives 0.546
+  [0.521, 0.571]. Over all six seeds, PPO from BC stopped at 500k wins
+  **0.577** [0.559, 0.594], so 0.607 from seeds 0–2 was on the high side.
 * **Training longer hurts.** The main grid ran to 1.5M steps, and its final
   weights fall back to 0.49 (BC-init) and 0.47 (scratch) against the rule
   agent. Against random they drop to 0.86 and 0.78. Late in training the
@@ -297,7 +304,8 @@ What these runs show:
 * **Fixed-budget runs are reproducible.** The three seeds at each budget fall
   within a few points of each other. At 1.5M steps the spread is much larger
   (0.42–0.56 for BC-init), which points to late-training drift rather than
-  noise (§3.5).
+  noise (§3.5). The fresh seeds in §3.7 spread more at 500k (0.50–0.58), so
+  this agreement among seeds 0–2 was partly luck.
 * The 1.5M points come from different training runs than the 100k–500k
   points. Their consistency with the main-grid learning curves (which peak
   around 0.5M) suggests the drop is a property of longer training, not of
@@ -366,6 +374,59 @@ B became the default for every run in the final grid. Two caveats:
   distribution is the evaluation opponent.** p = 0.5 helps the "vs rule"
   number and probably contributes to the drop against random.
 
+### 3.7 Replication on fresh seeds (pre-registered)
+
+The 500k result above has a weakness: running the budget experiment at all was
+prompted by the main-grid curves (§5). To check it without that choice, I
+wrote [REPLICATION_PROTOCOL.md](REPLICATION_PROTOCOL.md) and pushed it to
+GitHub **before** training anything for it:
+
+* **Seeds 3, 4 and 5**, never used before. Each seed gets a new BC model and a
+  BC-initialized PPO run to 750k steps, with the default settings and no code
+  changes.
+* **Candidates:** the BC model plus checkpoints every 50k steps (16 per seed).
+* **Selection:** each candidate plays 200 games against the rule agent. The
+  best one per seed is kept; ties go to the earlier checkpoint.
+* **Test:** the kept checkpoint plays 500 new games each against the rule
+  agent (primary), random and its own BC model. Separately, the 500k
+  checkpoint plays 500 games against the rule agent, which tests the "stop at
+  500k" rule with no selection.
+
+Commands: `./experiments_replication.sh`, then `python -m ptcg.replicate`.
+Results are in `results/replication.json` and `results/replication.log`.
+
+![Replication](results/replication.png)
+
+New BC models: test equivalent-action accuracy 0.955–0.958, in line with
+seeds 0–2. In the 200 selection games against the rule agent they score
+0.465 / 0.470 / 0.530.
+
+| seed | selected | selection score (biased) | test vs rule | test vs random | test vs own BC | 500k vs rule |
+|---|---|---|---|---|---|---|
+| 3 | 750k | 0.615 | 0.568 [0.524, 0.611] | 0.960 | 0.598 | 0.556 |
+| 4 | 600k | 0.625 | 0.598 [0.554, 0.640] | 0.970 | 0.602 | 0.578 |
+| 5 | 450k | 0.600 | 0.568 [0.524, 0.611] | 0.938 | 0.540 | 0.504 |
+| **pooled** (1,500 games) | | | **0.578** [0.553, 0.603] | **0.956** [0.944, 0.965] | **0.580** [0.555, 0.605] | **0.546** [0.521, 0.571] |
+
+What this shows:
+
+* **The primary outcome replicates.** The pooled lower bound (0.553) is
+  above 0.50, so PPO from BC with early stopping beats the expert on seeds
+  and games not used to choose anything. It also beats its own BC starting
+  point (0.580) and stays strong against random (0.956).
+* **The effect is smaller than the seeds 0–2 estimate.** 0.607 lies just
+  above this run's interval. The 500k rule alone gives 0.546; on seed 5 it
+  is a coin flip (0.504). Pooling the 500k checkpoints over all six seeds
+  gives **0.577** [0.559, 0.594] (3,000 games). That is the best single
+  estimate of what this method achieves.
+* **Selection scores are optimistic, as expected.** The selected checkpoints
+  scored 0.600–0.625 in selection but 0.568–0.598 on new games, a drop of
+  2–5 points. Early stopping based on 200 games is noisy. More selection
+  games, or averaging nearby checkpoints, would choose more reliably.
+* **Within 750k steps there is no collapse for seeds 3 and 4.** Seed 5 dips
+  below 0.5 at 550k–600k and again at 750k. This fits the larger spread
+  across seeds that §3.5 describes for longer training.
+
 ## 4. Deviations from the proposal
 
 | Proposal | What was done | Why |
@@ -403,6 +464,9 @@ control only network initialization, sampling and the opponent schedule.
   budgets (100k / 250k / 500k) were fixed before those runs were evaluated,
   but running it at all was prompted by the main-grid curves. The 500k
   result should be read as "stop around 0.5M steps", not as a tuned optimum.
+  The pre-registered replication on fresh seeds (§3.7) addresses this: the
+  gain holds, but it is smaller (0.578 with early stopping; 0.577 for 500k
+  over six seeds).
 * **Evaluation is greedy**, while training rollouts sample. A stochastic
   evaluation might rank the agents differently.
 * **No hidden-information modeling.** The network sees only the current
@@ -415,8 +479,9 @@ control only network initialization, sampling and the opponent schedule.
   behavior cloning on 3,000 expert games already matches the expert: 0.495 in
   the mirror match and 0.94 against random.
 * **Self-play PPO improves on it.** Starting from BC, PPO raises the win rate
-  against the expert to **0.61** and beats the BC policy 0.63 head-to-head
-  within 500k steps.
+  against the expert to about **0.58** within 0.5M steps. That is 0.577 over
+  six seeds at 500k, and 0.578 on a pre-registered fresh-seed test with early
+  stopping. It also beats the BC policy head-to-head (0.58–0.63).
 * **Imitation-then-RL wins at every budget tested.** It is consistently ahead
   of PPO from scratch: about +9 points against the expert at matched budgets,
   and 0.545 head-to-head.
@@ -437,13 +502,14 @@ See [README.md](README.md). End to end on one laptop:
 | step | time |
 |---|---|
 | expert data | a few minutes |
-| BC, 3 seeds | ~4 min each on MPS |
+| BC, 3 seeds | ~13 min each on MPS |
 | PPO grid (8 runs at ~25 min, 2 in parallel) | ~2.5 h |
 | fixed-budget runs | ~45 min |
+| replication (BC + PPO for 3 seeds in parallel, then selection and test) | ~50 min + ~15 min |
 | evaluations | ~20 min |
 
-Figures come from `python -m ptcg.plots` and `python -m ptcg.eval_budget
---plot_only`.
+Figures come from `python -m ptcg.plots`, `python -m ptcg.eval_budget
+--plot_only` and `python -m ptcg.replicate --plot_only`.
 
 The engine's card data and the generated datasets are not included in the
 repository (`.gitignore`), in line with the competition rules.

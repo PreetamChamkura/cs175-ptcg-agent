@@ -1,0 +1,67 @@
+select s3    0k vs rule: 0.465
+select s3   50k vs rule: 0.545
+select s3  100k vs rule: 0.520
+select s3  150k vs rule: 0.560
+select s3  200k vs rule: 0.510
+select s3  250k vs rule: 0.590
+select s3  300k vs rule: 0.570
+select s3  350k vs rule: 0.575
+select s3  400k vs rule: 0.600
+select s3  450k vs rule: 0.600
+select s3  500k vs rule: 0.565
+select s3  550k vs rule: 0.580
+select s3  600k vs rule: 0.585
+select s3  650k vs rule: 0.575
+select s3  700k vs rule: 0.585
+select s3  750k vs rule: 0.615
+select s4    0k vs rule: 0.470
+select s4   50k vs rule: 0.480
+select s4  100k vs rule: 0.495
+select s4  150k vs rule: 0.580
+select s4  200k vs rule: 0.515
+select s4  250k vs rule: 0.565
+select s4  300k vs rule: 0.550
+select s4  350k vs rule: 0.605
+select s4  400k vs rule: 0.525
+select s4  450k vs rule: 0.570
+select s4  500k vs rule: 0.560
+select s4  550k vs rule: 0.595
+select s4  600k vs rule: 0.625
+select s4  650k vs rule: 0.620
+select s4  700k vs rule: 0.560
+select s4  750k vs rule: 0.605
+select s5    0k vs rule: 0.530
+select s5   50k vs rule: 0.555
+select s5  100k vs rule: 0.565
+select s5  150k vs rule: 0.540
+select s5  200k vs rule: 0.545
+select s5  250k vs rule: 0.510
+select s5  300k vs rule: 0.535
+select s5  350k vs rule: 0.520
+select s5  400k vs rule: 0.520
+select s5  450k vs rule: 0.600
+select s5  500k vs rule: 0.520
+select s5  550k vs rule: 0.460
+select s5  600k vs rule: 0.450
+select s5  650k vs rule: 0.575
+select s5  700k vs rule: 0.510
+select s5  750k vs rule: 0.490
+test selected  s3  750k vs Rule-based: 0.568 [0.524, 0.611]
+test selected  s3  750k vs Random    : 0.960 [0.939, 0.974]
+test selected  s3  750k vs own BC    : 0.598 [0.554, 0.640]
+test fixed500k s3  500k vs Rule-based: 0.556 [0.512, 0.599]
+test selected  s4  600k vs Rule-based: 0.598 [0.554, 0.640]
+test selected  s4  600k vs Random    : 0.970 [0.951, 0.982]
+test selected  s4  600k vs own BC    : 0.602 [0.558, 0.644]
+test fixed500k s4  500k vs Rule-based: 0.578 [0.534, 0.621]
+test selected  s5  450k vs Rule-based: 0.568 [0.524, 0.611]
+test selected  s5  450k vs Random    : 0.938 [0.913, 0.956]
+test selected  s5  450k vs own BC    : 0.540 [0.496, 0.583]
+test fixed500k s5  500k vs Rule-based: 0.504 [0.460, 0.548]
+seed 3: selected 750k (selection score 0.615)
+seed 4: selected 600k (selection score 0.625)
+seed 5: selected 450k (selection score 0.600)
+POOLED selected  vs Rule-based: 0.578 [0.553, 0.603] n=1500
+POOLED selected  vs Random    : 0.956 [0.944, 0.965] n=1500
+POOLED selected  vs own BC    : 0.580 [0.555, 0.605] n=1500
+POOLED fixed500k vs Rule-based: 0.546 [0.521, 0.571] n=1500

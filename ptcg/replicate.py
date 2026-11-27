@@ -100,7 +100,7 @@ def plot(sel, chosen, test_rows, out):
     ax.set_xlabel("PPO steps (thousands; 0 = BC model)", color=INK2, fontsize=9)
     ax.set_ylabel("win rate vs rule-based agent", color=INK2, fontsize=9)
     ax.set_title("Fresh-seed replication: checkpoint selection and held-out test", color=INK, fontsize=11, loc="left")
-    ax.set_ylim(0.3, 0.8)
+    ax.set_ylim(0.4, 0.78)
     ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2, labelcolor=INK)
     fig.tight_layout()
     fig.savefig(out, dpi=160, facecolor=SURFACE)

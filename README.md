@@ -32,6 +32,7 @@ ptcg/
   matches.py        parallel match harness, balanced first/second, Wilson 95% CIs
   evaluate.py       final evaluation matrix
   eval_budget.py    500-game evaluation of the 100k/250k/500k checkpoints + figure
+  replicate.py      pre-registered fresh-seed replication: checkpoint selection, held-out test, figure
   budget_h2h.py     head-to-heads between 500k-step checkpoints and BC
   diagnose_endings.py  how games end (prizes / no Active / deck-out), game length, action mix
   plots.py          figures
@@ -40,6 +41,8 @@ ptcg/
 run_all.sh          sequential end-to-end pipeline
 experiments.sh      the experiment grid used for the report (two parallel streams)
 experiments_budget.sh  supplementary 500k-step runs that keep fixed-budget checkpoints
+experiments_replication.sh  fresh seeds 3-5: new BC + PPO to 750k, checkpoints every 50k
+REPLICATION_PROTOCOL.md     selection/test rule, committed before those runs were trained
 REPORT.md           results, figures and discussion
 ```
 
@@ -65,6 +68,8 @@ for s in 0 1 2; do .venv/bin/python -m ptcg.train_bc --seed $s --out runs/bc; do
 .venv/bin/python -m ptcg.plots
 ./experiments_budget.sh                             # fixed-budget checkpoints, ~45 min
 .venv/bin/python -m ptcg.eval_budget --runs runs/budget --results results
+./experiments_replication.sh                        # fresh seeds 3-5, ~50 min
+.venv/bin/python -m ptcg.replicate --runs runs/replication --results results
 .venv/bin/python -m ptcg.budget_h2h
 ```
 
