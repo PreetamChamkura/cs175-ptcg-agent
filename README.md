@@ -33,7 +33,7 @@ ptcg/
   evaluate.py       final evaluation matrix
   eval_budget.py    500-game evaluation of the 100k/250k/500k checkpoints + figure
   replicate.py      pre-registered fresh-seed replication: checkpoint selection, held-out test, figure
-  video.py          animated results video for presentations (local only, not committed)
+  video.py          animated results video for presentations (output in presentation/, not committed)
   budget_h2h.py     head-to-heads between 500k-step checkpoints and BC
   diagnose_endings.py  how games end (prizes / no Active / deck-out), game length, action mix
   plots.py          figures
@@ -45,6 +45,7 @@ experiments_budget.sh  supplementary 500k-step runs that keep fixed-budget check
 experiments_replication.sh  fresh seeds 3-5: new BC + PPO to 750k, checkpoints every 50k
 REPLICATION_PROTOCOL.md     selection/test rule, committed before those runs were trained
 REPORT.md           results, figures and discussion
+slides/build_deck.py  final-presentation deck (.pptx for Google Slides; output in presentation/deck/)
 ```
 
 ## Setup
