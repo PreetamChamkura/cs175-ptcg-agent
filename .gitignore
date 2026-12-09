@@ -8,3 +8,7 @@ runs/
 data/
 submission/
 submission.tar.gz
+
+# rendered video (kept local)
+presentation/
+*.mp4

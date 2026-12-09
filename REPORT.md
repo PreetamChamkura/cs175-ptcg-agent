@@ -289,7 +289,7 @@ Head-to-head at 500k (same seed, 500 games per pair, pooled over 3 seeds;
 What these runs show:
 
 * **BC initialization gives a lasting advantage, not only a head start.** At
-  every fixed budget, PPO from BC is 8–9 points ahead of scratch PPO against
+  every fixed budget, PPO from BC is 7–9 points ahead of scratch PPO against
   the rule agent. It is also ahead against random, and it beats scratch
   head-to-head. Scratch PPO needs ~500k steps to reach the level BC-init PPO
   has at 0–100k steps. This answers the project's question:
@@ -483,7 +483,7 @@ control only network initialization, sampling and the opponent schedule.
   six seeds at 500k, and 0.578 on a pre-registered fresh-seed test with early
   stopping. It also beats the BC policy head-to-head (0.58–0.63).
 * **Imitation-then-RL wins at every budget tested.** It is consistently ahead
-  of PPO from scratch: about +9 points against the expert at matched budgets,
+  of PPO from scratch: 7–9 points ahead against the expert at matched budgets,
   and 0.545 head-to-head.
 * **Stopping time matters.** With the opponent mix used here (half rule
   agent, half recent self-snapshots), longer training gives up the gains and
