@@ -359,8 +359,7 @@ SCRIPT = [
     "I also submitted the agent to the Kaggle competition. It passed the validation game cleanly, 107 steps with no errors, at about 4 milliseconds per decision. It starts at a rating of 600, which moves as it plays ranked games.",
     "What's new: a policy that handles any set of legal moves, a replication with the rule fixed in advance, and diagnostics explaining why long training failed. The recipe fits any game with a cheap scripted expert.",
     "What I learned: running RL at scale on a laptop, statistics for noisy outcomes, and fixing the analysis plan before seeing data. The surprises: longer training hurt, going first matters hugely, reward shaping didn't help, and my first seeds overstated the gain.",
-    "To sum up: imitation matches the expert, self-play on top of it beats the expert, confirmed on fresh seeds, and starting from imitation beats starting from scratch at every budget. Next I'd widen the opponent pool, keep the policy close to BC, and try other decks.",
-    "Thanks for watching.",
+    "To sum up: imitation matches the expert, self-play on top of it beats the expert, confirmed on fresh seeds, and starting from imitation beats starting from scratch at every budget. Next I'd widen the opponent pool, keep the policy close to BC, and try other decks. Thanks for watching.",
 ]
 
 
@@ -727,12 +726,6 @@ def build(D, figs, path):
         "Test beyond one deck: other decks and non-mirror matchups",
         "Model hidden information: remember which cards the opponent has revealed"],
         size=17, bullets=True, space_after=10)
-
-    # 17 Q&A
-    s = d.slide(dark=True, notes="Thanks for listening. Happy to take questions or feedback.")
-    text(s, 0.9, 2.6, 11.5, 1.1, "Questions and feedback", size=44, color="#FFFFFF", bold=True)
-    text(s, 0.9, 3.75, 11.5, 0.6, "Thank you", size=22, color="#C9CDD2")
-    text(s, 0.9, 5.3, 11.5, 0.5, "Preetam Chamkura  ·  CS 175 Final Project", size=16, color="#C9CDD2")
 
     d.save(path)
     return d.n
