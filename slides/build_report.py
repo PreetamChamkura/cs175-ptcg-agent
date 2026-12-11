@@ -35,6 +35,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 from ptcg.plots import COLORS, GRID, INK, INK2, SURFACE, _style  # noqa: E402
 
 OUT = "presentation/report"
+REPO = "https://github.com/PreetamChamkura/cs175-ptcg-agent"
 TITLE = "Learning to Play the Pokémon Trading Card Game with Imitation Learning and Self-Play RL"
 BLUE = COLORS["PPO from BC"]
 plt.rcParams["font.family"] = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
@@ -167,12 +168,39 @@ class Report:
         for e in p._p.findall(qn("w:proofErr")):
             p._p.remove(e)
         p.add_run(student)
+        p.add_run().add_break()
+        r = p.add_run("Code: ")
+        r.bold = True
+        self.link(p, REPO, REPO)
         # drop the template's instructions: everything after the name block
         keep = {ps[0]._p, ps[1]._p, ps[2]._p}
         for el in list(self.body):
             if el.tag == qn("w:sectPr") or el in keep:
                 continue
             self.body.remove(el)
+
+    def link(self, p, url, text, size=None):
+        """Clickable hyperlink run (blue, underlined)."""
+        rid = p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                               is_external=True)
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("r:id"), rid)
+        r = OxmlElement("w:r")
+        rpr = OxmlElement("w:rPr")
+        for tag, val in (("w:color", "1155CC"), ("w:u", "single")):
+            e = OxmlElement(tag)
+            e.set(qn("w:val"), val)
+            rpr.append(e)
+        if size:
+            sz = OxmlElement("w:sz")
+            sz.set(qn("w:val"), str(int(size * 2)))
+            rpr.append(sz)
+        r.append(rpr)
+        t = OxmlElement("w:t")
+        t.text = text
+        r.append(t)
+        h.append(r)
+        p._p.append(h)
 
     def _runs(self, p, text, size=None, italic=False):
         """Add text with **bold** spans."""
@@ -471,7 +499,8 @@ def build(template, out):
 
     # 5
     R.heading("5. Software")
-    R.para("**(a) Code written for this project** (Python, about 4,100 lines), in the src/ directory:")
+    R.para("**(a) Code written for this project** (Python, about 4,100 lines), in project.zip's src/ directory and "
+           "the GitHub repository linked on page 1:")
     R.table([["Module", "Purpose (input → output)"],
              ["engine.py, agents.py", "ctypes wrapper for the cabt engine (battles, choices, observations); random "
                                       "agent and rule-based expert"],
@@ -667,34 +696,7 @@ def build(template, out):
             [1.8, 2.5, 2.2], "Deviations from the proposal.", size=8.5)
 
     R.save(out)
-    individual_contribution(os.path.join(OUT, "IndividualContribution_pchamkur.pdf"))
     return out
-
-
-def individual_contribution(path):
-    """The separate half-page the course asks each student to submit."""
-    import pymupdf
-    fonts = "/Applications/Microsoft Word.app/Contents/Resources/DFonts/"
-    reg, bold = fonts + "Calibri.ttf", fonts + "Calibrib.ttf"
-    if not os.path.exists(reg):
-        reg = bold = None
-    doc = pymupdf.open()
-    page = doc.new_page(width=612, height=792)
-    y = 72
-    for text, size, b in (("Individual Contribution", 14, True),
-                          ("CS 175 Final Project: " + TITLE, 11, False),
-                          ("Preetam Chamkura, pchamkur, pchamkur@uci.edu", 11, False),
-                          ("", 11, False),
-                          ("This project was done solo: all of the work described in the final report is my own.", 11,
-                           False)):
-        if text:
-            kw = dict(fontfile=bold if b else reg, fontname="cb" if b else "cr") if reg else dict(
-                fontname="hebo" if b else "helv")
-            spare = page.insert_textbox(pymupdf.Rect(72, y, 540, y + 200), text, fontsize=size, **kw)
-            y += 200 - spare + (10 if b else 4)
-        else:
-            y += size
-    doc.save(path)
 
 
 def main():

@@ -116,6 +116,10 @@ def count_in(cards_list, cid):
     return sum(1 for c in (cards_list or []) if c and c["id"] == cid)
 
 
+# Attacks whose damage depends on the game state (by attack id).
+DISCARD_ENERGY_ATTACK, DECK_ENERGY_ATTACK = 1042, 1046
+
+
 def estimate_damage(obs, attack_id, attacker=None) -> float:
     """Expected damage of an attack against the opponent's Active, incl. weakness."""
     a = ATTACKS.get(attack_id)
@@ -123,11 +127,10 @@ def estimate_damage(obs, attack_id, attacker=None) -> float:
         return 0.0
     p, opp, _ = me_opp(obs)
     dmg = float(a["damage"])
-    name = a["name"]
     energy_in_discard = sum(1 for c in p["discard"] if c["id"] == 3)
-    if name == ATTACKS[1042]["name"]:
+    if attack_id == DISCARD_ENERGY_ATTACK:  # 20 damage per basic Energy in the discard pile
         dmg = 20.0 * energy_in_discard
-    elif name == ATTACKS[1046]["name"]:
+    elif attack_id == DECK_ENERGY_ATTACK:  # 100 per Energy among the top 6 cards of the deck
         known = (p["hand"] or []) + p["discard"]
         for pk in p["active"] + p["bench"]:
             known += pk["energyCards"]

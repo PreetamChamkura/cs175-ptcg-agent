@@ -17,7 +17,8 @@ from kaggle_environments.envs.cabt.cg import sim as _sim
 
 LIB = _sim.Battle.lib
 
-# The official sample deck shipped with the cabt environment . Both players use it in a mirror match.
+# The official sample deck shipped with the cabt environment. Both players use it
+# in a mirror match.
 SAMPLE_DECK: list[int] = list(_cabt.deck)
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")

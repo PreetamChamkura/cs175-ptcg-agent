@@ -33,8 +33,18 @@ def _pk_readiness(obs, pk):
     return dmg + 0.2 * pk["hp"] - 25 * need + (40 if c.get("megaEx") else 0)
 
 
+# Card ids of the sample deck that the expert treats specially. Cards are referred
+# to by id and role only (competition rules: card names are not reproduced).
+EVOLVING_BASIC = (418, 722)  # Basic Pokémon that evolves into the deck's Mega ex (723)
+SUPPORT_BASIC = (721,)  # the deck's other Basic attacker
+DRAW_SUPPORTER = (1227,)  # Supporter: shuffle hand in, draw
+EVOLUTION_SEARCH_ITEM = (1145,)  # Item: search the deck for an evolution card
+POKEMON_SEARCH_ITEM = (1121,)  # Item: discard 2, search for a Pokémon
+ACE_SPEC_ITEM = (1092,)  # ACE SPEC Item: discard 3, search for several Trainers
+
+
 class RuleAgent:
-    """Greedy priority-based player for the Stage 1 ex sample deck.
+    """Greedy priority-based player for the sample deck.
 
     Main phase: evolve > bench basics > search items > supporter > attach energy
     > tool/stadium > switch to a ready attacker > attack (prefer KOs) > end.
@@ -55,7 +65,6 @@ class RuleAgent:
             return 0.0
         in_play = p["active"] + p["bench"]
         hand = p["hand"] or []
-        name = c["name"]
         n_snover_play = sum(1 for pk in in_play if pk["id"] == 722)
         n_mega_hand = sum(1 for h in hand if h["id"] == 723)
         if c["cardType"] == CardType.POKEMON:
@@ -63,21 +72,21 @@ class RuleAgent:
                 return 10.0  # a thin board loses to "no Active Pokémon"
             if c.get("megaEx"):
                 return 9.0 if n_snover_play > n_mega_hand else (5.0 if n_mega_hand == 0 else 2.0)
-            if name == CARDS[722]["name"]:
+            if cid in EVOLVING_BASIC:
                 return 7.0 if len(in_play) < 4 else 3.0
-            if name == CARDS[721]["name"]:
+            if cid in SUPPORT_BASIC:
                 return 6.0 if len(in_play) < 3 else 2.5
             return 4.0
         if c["cardType"] == CardType.SUPPORTER:
-            if name == CARDS[1227]["name"]:
+            if cid in DRAW_SUPPORTER:
                 return 6.0 if len(hand) <= 4 else 3.5
             return 5.0
         if c["cardType"] == CardType.ITEM:
-            if name == CARDS[1145]["name"]:
+            if cid in EVOLUTION_SEARCH_ITEM:
                 return 6.0 if n_snover_play and not n_mega_hand else 3.0
-            if name == CARDS[1121]["name"]:
+            if cid in POKEMON_SEARCH_ITEM:
                 return 5.0
-            if name == CARDS[1092]["name"]:
+            if cid in ACE_SPEC_ITEM:
                 return 4.0
             return 3.0
         if c["cardType"] == CardType.TOOL:
@@ -86,7 +95,7 @@ class RuleAgent:
             return 3.5 if not obs["current"]["stadium"] else 1.0
         if c["cardType"] in (CardType.BASIC_ENERGY, CardType.SPECIAL_ENERGY):
             n_energy_hand = sum(1 for h in hand if CARDS.get(h["id"], {}).get("cardType") == CardType.BASIC_ENERGY)
-            return 4.5 if n_energy_hand == 0 else 1.5  # extra energy fuels discard-Energy attack from discard
+            return 4.5 if n_energy_hand == 0 else 1.5  # discarded Energy powers the Basic attacker's attack
         return 1.0
 
     def _attach_target_score(self, obs, pk, is_active):
@@ -102,7 +111,7 @@ class RuleAgent:
             s += 6
         if c.get("megaEx"):
             s += 8
-        if pk["id"] == 722:  # evolving Basic will evolve into Stage 1 ex
+        if pk["id"] == 722:  # will evolve into the Mega ex
             s += 5
         return s
 
@@ -118,22 +127,22 @@ class RuleAgent:
             return 100 + (10 if o.get("inPlayArea") == Area.ACTIVE else 0) + (len(tgt["energies"]) if tgt else 0)
         if t == Opt.PLAY and rc is not None:
             ct = rc["cardType"]
-            name = rc["name"]
+            rid = ref["id"]
             if ct == CardType.POKEMON:
                 n_in_play = len(p["active"]) + len(p["bench"])
                 return 90 if n_in_play < 4 else (50 if n_in_play < 6 else -1)
-            if name == CARDS[1145]["name"]:
+            if rid in EVOLUTION_SEARCH_ITEM:
                 n_snover = sum(1 for pk in p["active"] + p["bench"] if pk["id"] == 722)
                 n_mega = sum(1 for h in hand if h["id"] == 723)
                 return 85 if n_snover > n_mega else 20
-            if name == CARDS[1121]["name"]:
+            if rid in POKEMON_SEARCH_ITEM:
                 return 80 if len(hand) >= 4 else 25
-            if name == CARDS[1092]["name"]:
+            if rid in ACE_SPEC_ITEM:
                 return 45 if len(hand) >= 6 else 5
             if ct == CardType.SUPPORTER:
-                if name == CARDS[1227]["name"]:
+                if rid in DRAW_SUPPORTER:
                     return 70 if len(hand) <= 5 else 30
-                return 72  # search Supporter: fetch a trainer
+                return 72  # the other Supporter: fetch a Trainer
             if ct == CardType.STADIUM:
                 return 50 if not cur["stadium"] else 5
             return 40
@@ -142,7 +151,7 @@ class RuleAgent:
                 return 55 if o.get("inPlayArea") == Area.ACTIVE else 35
             return 60 + self._attach_target_score(obs, tgt, o.get("inPlayArea") == Area.ACTIVE)
         if t in (Opt.ABILITY, Opt.RETREAT):
-            # switching (Stadium / retreat): only if a benched Pokémon is clearly better
+            # switching (Stadium ability / retreat): only if a benched Pokémon is clearly better
             if not p["active"] or not p["bench"]:
                 return -10
             act = _pk_readiness(obs, p["active"][0])

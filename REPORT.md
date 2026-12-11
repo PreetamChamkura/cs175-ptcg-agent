@@ -431,7 +431,7 @@ What this shows:
 
 | Proposal | What was done | Why |
 |---|---|---|
-| one official sample deck | the sample deck that ships with cabt  | it is the only official deck list available in the environment |
+| one official sample deck | the sample deck that ships with cabt | it is the only official deck list available in the environment |
 | "the rule-based agent" | a rule agent written for this deck | no rule agent ships with cabt for this deck |
 | ~0.5M-parameter pointer network | 721k parameters | the card-embedding table and option encoder; size was not tuned |
 | BC trains the policy | BC also trains the value head (0.5 × MSE to the result) | gives PPO a sensible value function at initialization |
