@@ -9,6 +9,7 @@ from results/*.json. Output goes to presentation/deck/ (git-ignored).
 from __future__ import annotations
 
 import copy
+import json
 import os
 import subprocess
 
@@ -28,6 +29,9 @@ from pptx.util import Emu, Inches, Pt  # noqa: E402
 from ptcg.video import load  # noqa: E402
 
 OUT = "presentation/deck"
+VIDEO_URL = "https://drive.google.com/file/d/1zqZhPpewEx4m-b7yQrs2nWq8pOn1nm0A/view"
+# Kaggle validation episode (replay and agent logs downloaded from the submission page).
+KAGGLE = {"episode": 130176956, "steps": 107, "avg_ms": 3.6, "max_s": 0.08, "rating": 600}
 FONT = "Arial"
 BG, INK, INK2, MUTED = "#FAFAFA", "#1A1A1A", "#595959", "#8C8C8C"
 ACCENT, GREEN, ORANGE = "#2A78D6", "#1BAF7A", "#EB6834"
@@ -529,7 +533,9 @@ def build(D, figs, path):
                 notes="This 75-second clip walks through all the results. The next slides go through each one. "
                 "Click the video to play it.")
     vw, vh = 9.6, 5.4
-    s.shapes.add_picture(figs["poster"], Inches((W - vw) / 2), Inches(1.75), Inches(vw), Inches(vh)).name = "video_poster"
+    pic = s.shapes.add_picture(figs["poster"], Inches((W - vw) / 2), Inches(1.75), Inches(vw), Inches(vh))
+    pic.name = "video_poster"
+    pic.click_action.hyperlink.address = VIDEO_URL
 
     # 10 BC
     s = d.slide("Results and analysis", f"Behavior cloning matches the expert: {pc(D['bc_rule']['p'])} against it, "
@@ -594,18 +600,48 @@ def build(D, figs, path):
     text(s, L, 6.75, 7.4, 0.35, "Gray: 200 selection games per checkpoint. Blue: picked checkpoint, 500 new games "
          "(95% CI).", size=11, color=MUTED)
 
-    # 14 Innovation and impact
+    # 14 Kaggle submission
+    K = KAGGLE
+    K0 = {r["opponent"]: r["win_rate"] for r in json.load(open("results/budget_eval.json"))
+          if r["config"] == "PPO from BC" and r["seed"] == 0 and r["budget"] == 500_000}
+    s = d.slide("Results and analysis", "The agent is entered in the Kaggle competition and passed its validation game",
+                notes="Last result: I submitted the PPO-from-BC agent to the Kaggle competition. Kaggle first plays a "
+                "validation game, two copies of the agent against each other, and it finished cleanly in "
+                f"{K['steps']} steps with no errors. Decisions took about {K['avg_ms']:.0f} milliseconds on Kaggle's "
+                f"servers. It starts at a rating of {K['rating']}, which moves as it plays ranked games against other "
+                "entries.")
+    bigs = [("Passed", f"Validation game: two copies of the agent play a full game, {K['steps']} steps, no errors"),
+            (f"{K['avg_ms']:.1f} ms", f"Average time per decision on Kaggle's servers; slowest {K['max_s']:.2f} s, "
+             "while loading"),
+            (str(K["rating"]), "Starting rating; it moves as ranked games against other entries are played")]
+    bw3 = (CW - 2 * 0.35) / 3
+    for i, (num, lab) in enumerate(bigs):
+        x = L + i * (bw3 + 0.35)
+        text(s, x, 2.0, bw3, 0.9, f"**{num}**", size=44, color=INK)
+        text(s, x, 2.9, bw3, 0.8, lab, size=15, color=INK2)
+    box(s, L, 4.05, CW, 2.45, CARD, radius=0.04)
+    text(s, L + 0.25, 4.2, CW - 0.5, 0.45, "**What was submitted**", size=20)
+    text(s, L + 0.25, 4.75, CW - 0.5, 1.7, [
+        f"PPO from BC, 500k steps, seed 0: won **{pc(K0['Rule-based'])}** against the expert and "
+        f"**{pc(K0['Random'])}** against random in local tests (500 games each)",
+        "Numpy-only inference in a 2.8 MB archive; no network access during play, as the rules require",
+        "Local testing in Kaggle's own runner caught a loading bug before submission: Kaggle runs the agent file "
+        "without __file__ set"], size=16, bullets=True, space_after=8)
+    text(s, L, 6.75, CW, 0.35, f"Kaggle episode {K['episode']}, December 2026. Rating at submission; the "
+         "leaderboard shows the current value.", size=11, color=MUTED)
+
+    # 15 Innovation and impact
     s = d.slide("Innovation and impact", "What is new here, and where it applies",
                 notes="What's new: a policy that handles any set of legal moves, a replication with the rule fixed in "
                 "advance, and diagnostics that explain why long training failed. Where it applies: the agent is "
-                "ready for the Kaggle competition, and the same recipe works for any game with a cheap scripted "
+                "entered in the Kaggle competition, and the same recipe works for any game with a cheap scripted "
                 "expert.")
     colw = (CW - 0.5) / 2
     for j, (head, items) in enumerate([
         ("Innovation", ["A pointer policy that handles a changing set of legal moves, including multi-card picks",
                         "A pre-registered replication on fresh seeds, so the headline number is not a post-hoc pick",
                         "Diagnostics that explain late-training failure from how games end"]),
-        ("Impact and applications", ["A numpy-only agent, exported and tested in the Kaggle competition's runner",
+        ("Impact and applications", ["A numpy-only agent, submitted to the Kaggle competition and through its validation game",
                                      "The recipe transfers to any game or simulator with a cheap scripted expert: "
                                      "other card games, board games, game-testing bots",
                                      "For practitioners: when to stop training mattered as much as how to start"])]):

@@ -492,8 +492,16 @@ control only network initialization, sampling and the opponent schedule.
 
 **Kaggle agent.** The agent is PPO from BC, 500k steps, seed 0, run with
 numpy-only inference. It is exported to `submission/` and checked in
-`kaggle_environments`' `cabt` runner (6/6 wins against random). It was not
-submitted to the competition.
+`kaggle_environments`' `cabt` runner, loading the unpacked archive by file path
+as Kaggle does (6/6 wins against random). That check caught a bug: Kaggle runs
+`main.py` without `__file__`, so the first export could not find its weights.
+
+It was submitted to the competition (December 2026) and passed Kaggle's
+validation game (episode 130176956): two copies of the agent played a full
+game of 107 steps with no errors, at 3.6 ms per decision on average (slowest
+0.08 s, the first call, which loads the weights). The submission starts at a
+rating of 600, Kaggle's starting value; the rating changes as ranked games are
+played, so the leaderboard gives the current value.
 
 ## 7. Reproducing
 
