@@ -17,12 +17,20 @@ import torch
 
 MAIN_PY = '''import os, sys
 import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# Kaggle exec()s this file without __file__; the archive is unpacked to
+# /kaggle_simulations/agent. Fall back to that, then to the working directory.
+try:
+    _DIR = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _DIR = next((d for d in ("/kaggle_simulations/agent", os.getcwd())
+                 if os.path.exists(os.path.join(d, "weights.npz"))), os.getcwd())
+sys.path.insert(0, _DIR)
 from ptcg.engine import SAMPLE_DECK, Ctx, Opt, normalize
 from ptcg.encoder import encode, subpick_sample
 from ptcg.numpy_policy import NumpyPolicy
 
-_POLICY = NumpyPolicy(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.npz")))
+_POLICY = NumpyPolicy(np.load(os.path.join(_DIR, "weights.npz")))
 
 
 def agent(obs, config=None):
