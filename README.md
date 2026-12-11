@@ -47,6 +47,8 @@ experiments_replication.sh  fresh seeds 3-5: new BC + PPO to 750k, checkpoints e
 REPLICATION_PROTOCOL.md     selection/test rule, committed before those runs were trained
 REPORT.md           results, figures and discussion
 slides/build_deck.py  final-presentation deck (.pptx for Google Slides; output in presentation/deck/)
+slides/build_report.py  final report from the course Word template (output in presentation/report/)
+slides/build_project_zip.py  project.zip for the course submission: README, demo notebook + HTML, data sample, src/
 ```
 
 ## Setup
