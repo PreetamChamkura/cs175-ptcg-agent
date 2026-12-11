@@ -379,8 +379,8 @@ def build(template, out):
         "suffers from compounding errors off the expert's states [7], one reason to follow it with RL. I use PPO [3] with generalized advantage estimation [4], and test "
         "potential-based reward shaping [6], which provably leaves the optimal policy unchanged.")
     R.para(
-        "Card games add hidden information. Poker was solved at a superhuman level with counterfactual-regret "
-        "methods (DeepStack [9], Libratus [10]); DouZero [11] reached top level in the card game Dou Dizhu with "
+        "Card games add hidden information. In poker, counterfactual-regret methods reached superhuman play "
+        "(DeepStack [9], Libratus [10]); DouZero [11] reached top level in the card game Dou Dizhu with "
         "Monte-Carlo self-play and an encoding of each legal move fed to the network alongside the state. Scoring "
         "each legal action against a state encoding is also how pointer networks [5] and AlphaStar's action heads "
         "handle output sets whose size changes; my policy uses the same idea. This project does not propose a new "
@@ -446,7 +446,7 @@ def build(template, out):
         "Basic Pokémon, search for cards, play draw Supporters, attach Energy, and attack. It picks attacks with a "
         "damage estimate that includes weakness and resistance and prefers knockouts, and it has heuristics for each "
         "follow-up choice (what to discard, search for or target). It wins 95% of games against a random player and "
-        "52% against itself.")
+        "0.52 against a copy of itself (chance level in a mirror match).")
     R.sub("4.2 Observation encoder and pointer policy")
     R.para(
         "The encoder turns an observation into a **state** and a list of **options**. The state has 86 global "
@@ -536,18 +536,18 @@ def build(template, out):
         "against the expert, the same as the expert against itself (0.522), and 0.942 against random (expert: "
         "0.954). Imitation alone reproduces the expert's strength.")
     R.table([["Training steps", "PPO from BC vs expert", "vs random", "PPO scratch vs expert", "vs random"],
-             ["0 (start)", "0.495 (= BC)", "0.942", "≈ 0.0", "≈ 0.0"],
+             ["0 (start)", "0.495 (= BC)", "0.942", "0.02*", "0.07*"],
              ["100k", "**0.562** [0.537, 0.587]", "0.971", "0.470 [0.445, 0.495]", "0.933"],
              ["250k", "**0.578** [0.553, 0.603]", "0.968", "0.507 [0.482, 0.533]", "0.943"],
              ["500k", "**0.607** [0.582, 0.632]", "0.967", "0.530 [0.505, 0.555]", "0.947"],
              ["1.5M (main grid)", "0.492 [0.467, 0.517]", "0.857", "0.465 [0.440, 0.490]", "0.781"]],
             [1.25, 1.75, 0.75, 1.75, 0.75],
             "Main result: win rate at fixed training budgets (3 seeds × 500 games = 1,500 games per cell, 95% "
-            "Wilson interval).", align="lcccc")
+            "Wilson interval). *Untrained network, from the learning-curve evaluations (200 and 100 games per seed).", align="lcccc")
     R.para(
         "**Imitation then RL beats RL alone.** At every fixed budget PPO from BC is 7–9 points ahead of PPO from "
         "scratch against the expert (Table 4, Figure 3), and it also wins head-to-head (0.545 [0.519, 0.570] at "
-        "500k). PPO from scratch needs about 500k steps to reach the level PPO from BC has at 100k. RL also improves "
+        "500k). Even at 500k steps, PPO from scratch (0.530) is below PPO from BC at 100k (0.562). RL also improves "
         "on imitation: at 500k, PPO from BC beats its own BC starting point 0.631 [0.606, 0.655] head-to-head and "
         "the expert 0.607, while staying strong against random (0.967). The learning curves (Figure 4, Appendix A) show the same "
         "picture with denser, noisier evaluations: PPO from BC first reaches 0.50 against the expert at 0–64k "
@@ -561,7 +561,7 @@ def build(template, out):
         "against the expert on 1,500 new games: the lower bound is above 0.5, so the gain over the expert holds, but "
         "it is smaller than the 0.607 from seeds 0–2. The plain 500k rule gives 0.546 on these seeds, and pooling "
         "the 500k checkpoints over all six seeds gives **0.577** [0.559, 0.594] (3,000 games), which I take as the "
-        "best estimate. Selection scores were 2–5 points optimistic, as expected from choosing on 200 games.")
+        "best estimate. Selection scores were 3–5 points optimistic, as expected from choosing on 200 games.")
     R.table([["Seed", "Chosen step", "Selection score", "Test vs expert", "vs random", "vs own BC", "500k vs expert"],
              ["3", "750k", "0.615", "0.568 [0.524, 0.611]", "0.960", "0.598", "0.556"],
              ["4", "600k", "0.625", "0.598 [0.554, 0.640]", "0.970", "0.602", "0.578"],
