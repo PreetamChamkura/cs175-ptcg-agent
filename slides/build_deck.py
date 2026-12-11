@@ -340,6 +340,30 @@ def table(slide, x, y, w, rows, col_w, size=14, row_h=0.5):
     return gt
 
 
+# Spoken script for the 5-minute recorded presentation, one entry per slide.
+# It replaces the longer per-slide notes passed to Deck.slide() below.
+SCRIPT = [
+    "Hi, I'm Preetam. My CS 175 project, done solo, teaches an agent to play the Pokémon Trading Card Game: first by imitating an expert, then by improving it with self-play.",
+    "The headline: an agent that imitates an expert and then trains against itself beats that expert, and it beats an agent trained by self-play alone.",
+    "Why is this hard? You can't see the opponent's hand or your deck order. Luck matters: going first alone is worth about 30 points of win rate. The legal moves change every turn. And the only reward is a win or loss at the end. Imitation then self-play is how AlphaGo and AlphaStar were built; I tested whether it pays off at course-project scale.",
+    "The main question: at the same number of training steps, does starting from the imitation policy beat starting from scratch? Every win rate here is 500 games, half going first and half second, with a 95% confidence interval.",
+    "The pipeline: I wrote a rule-based expert, recorded 3,000 games of it playing itself, trained a network to copy its moves, then improved that network with PPO against older copies of itself and the expert.",
+    "The model is a pointer network. It encodes the game state and each legal move, then scores every move against the state, so one network works whether there are 3 legal moves or 40. A small value head supports PPO.",
+    "I changed five things from the proposal. The environment forced two: the only official deck is the simulator's sample deck, and no expert shipped for it, so I wrote one. Results forced the others, including fixed-budget checkpoints and a pre-registered replication.",
+    "Four things went wrong: PPO collapsed with my first settings, longer training made the agent worse, picking the 500k budget after seeing the curves risked cherry-picking, and a memory leak killed long runs. Each fix is on its card.",
+    "This is a frame from a full game I recorded, linked from this slide: our agent in blue against the expert in orange. On turn 4 it hits for 300 damage, and it wins on turn 10 by taking all six prize cards.",
+    "First result: imitation alone reaches the expert's level. The BC agent wins about half its games against the expert, the same as the expert against itself, and 95 percent of its moves are equivalent to the expert's choice.",
+    "The main comparison: at 100k, 250k and 500k steps, PPO from BC is 7 to 9 points ahead of PPO from scratch. Scratch at 500k is still behind BC-initialized PPO at 100k. Both decline at 1.5M steps.",
+    "Why does longer training hurt? Against a random opponent, the 1.5M-step policies play games three times longer, attack less, and even lose by running out of cards. Their training opponents never punish slow play, and a win/loss reward gives little push to finish.",
+    "To rule out a lucky pick, I fixed the checkpoint rule and pushed it to GitHub before training three new seeds. They win 57.8 percent on new games, with the interval above 50. That's lower than my first 60.7, and pooling all six seeds gives 57.7, the number I'd quote.",
+    "I also submitted the agent to the Kaggle competition. It passed the validation game cleanly, 107 steps with no errors, at about 4 milliseconds per decision. It starts at a rating of 600, which moves as it plays ranked games.",
+    "What's new: a policy that handles any set of legal moves, a replication with the rule fixed in advance, and diagnostics explaining why long training failed. The recipe fits any game with a cheap scripted expert.",
+    "What I learned: running RL at scale on a laptop, statistics for noisy outcomes, and fixing the analysis plan before seeing data. The surprises: longer training hurt, going first matters hugely, reward shaping didn't help, and my first seeds overstated the gain.",
+    "To sum up: imitation matches the expert, self-play on top of it beats the expert, confirmed on fresh seeds, and starting from imitation beats starting from scratch at every budget. Next I'd widen the opponent pool, keep the policy close to BC, and try other decks.",
+    "Thanks for watching.",
+]
+
+
 # ------------------------------------------------------------------ slides
 class Deck:
     def __init__(self):
@@ -364,6 +388,9 @@ class Deck:
         return s
 
     def save(self, path):
+        assert len(SCRIPT) == len(self.prs.slides), "one script entry per slide"
+        for s, words in zip(self.prs.slides, SCRIPT):
+            s.notes_slide.notes_text_frame.text = words
         self.prs.save(path)
 
 
