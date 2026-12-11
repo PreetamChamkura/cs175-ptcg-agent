@@ -26,7 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from docx import Document  # noqa: E402
 from docx.enum.table import WD_TABLE_ALIGNMENT  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX  # noqa: E402
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK  # noqa: E402
 from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Inches, Pt, RGBColor  # noqa: E402
@@ -151,12 +151,15 @@ class Report:
     # title block
     def fill_header(self, title, number, student):
         ps = self.doc.paragraphs
-        for r in ps[1].runs:
-            if r.text == "title goes here":
-                r.text = title
-            elif r.text == "number goes here":
-                r.text = number
-                r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+        runs = ps[1].runs
+        ti = next(i for i, r in enumerate(runs) if r.text == "title goes here")
+        ni = next(i for i, r in enumerate(runs) if r.text == "number goes here")
+        runs[ti].text = title
+        if number:
+            runs[ni].text = number
+        else:  # no project number: drop the line break and the whole "Project Number:" line
+            for r in runs[ti + 1 : ni + 1]:
+                r._r.getparent().remove(r._r)
         p = ps[2]
         for r in list(p.runs)[2:]:
             r._r.getparent().remove(r._r)
@@ -308,7 +311,7 @@ def build(template, out):
 
     R = Report(template)
     R.fill_header("Learning to Play the Pokémon Trading Card Game with Imitation Learning and Self-Play RL",
-                  "[add project number]", "Preetam Chamkura, pchamkur, pchamkur@uci.edu (solo project)")
+                  None, "Preetam Chamkura, pchamkur, pchamkur@uci.edu (solo project)")
     R.page_numbers()
 
     # 1
