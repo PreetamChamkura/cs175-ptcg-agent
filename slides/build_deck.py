@@ -29,7 +29,7 @@ from pptx.util import Emu, Inches, Pt  # noqa: E402
 from ptcg.video import load  # noqa: E402
 
 OUT = "presentation/deck"
-VIDEO_URL = "https://drive.google.com/file/d/1zqZhPpewEx4m-b7yQrs2nWq8pOn1nm0A/view"
+VIDEO_URL = "https://drive.google.com/file/d/1iM4JdVqlEmqfvb7LBJ9EEPstU_cT3fYE/view"  # gameplay video
 # Kaggle validation episode (replay and agent logs downloaded from the submission page).
 KAGGLE = {"episode": 130176956, "steps": 107, "avg_ms": 3.6, "max_s": 0.08, "rating": 600}
 FONT = "Arial"
@@ -186,8 +186,16 @@ def fig_replication(D):
 
 def poster():
     p = os.path.join(OUT, "video_poster.png")
-    subprocess.run(["/opt/miniconda3/bin/ffmpeg", "-v", "error", "-y", "-ss", "3.5", "-i",
-                    "presentation/results_video.mp4", "-frames:v", "1", p], check=True)
+    subprocess.run(["/opt/miniconda3/bin/ffmpeg", "-v", "error", "-y", "-ss", "37", "-i",
+                    "presentation/gameplay_video.mp4", "-frames:v", "1", p], check=True)
+    from PIL import Image, ImageDraw  # play button, so the still reads as a video
+    im = Image.open(p).convert("RGBA")
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    g = ImageDraw.Draw(ov)
+    cx, cy, r = im.width // 2, im.height // 2, 110
+    g.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0, 150), outline=(255, 255, 255, 230), width=8)
+    g.polygon([(cx - 36, cy - 56), (cx - 36, cy + 56), (cx + 62, cy)], fill=(255, 255, 255, 240))
+    Image.alpha_composite(im, ov).convert("RGB").save(p)
     return p
 
 
@@ -529,9 +537,12 @@ def build(D, figs, path):
         r.font.size, r.font.color.rgb = Pt(18), rgb(INK)
 
     # 9 Video
-    s = d.slide("Results and analysis", "Results in 75 seconds",
-                notes="This 75-second clip walks through all the results. The next slides go through each one. "
-                "Click the video to play it.")
+    s = d.slide("Results and analysis", "Watch the agent play a full game against the expert",
+                notes="This is one real game, start to finish, on the competition engine. Our submitted agent is "
+                "blue, at the bottom; the rule-based expert is orange, at the top. Every agent move is the "
+                "network's own choice. On turn 4 it evolves into its ex and hits for 300 damage, and it goes on to "
+                "take all six prize cards and win on turn 10. Cards are shown by type and HP, not by name, because "
+                "of the competition rules. Click the picture to play it; it runs about a minute and a half.")
     vw, vh = 9.6, 5.4
     pic = s.shapes.add_picture(figs["poster"], Inches((W - vw) / 2), Inches(1.75), Inches(vw), Inches(vh))
     pic.name = "video_poster"

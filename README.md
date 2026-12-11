@@ -34,6 +34,7 @@ ptcg/
   eval_budget.py    500-game evaluation of the 100k/250k/500k checkpoints + figure
   replicate.py      pre-registered fresh-seed replication: checkpoint selection, held-out test, figure
   video.py          animated results video for presentations (output in presentation/, not committed)
+  gameplay_video.py one full game of the agent vs the expert, drawn turn by turn without card names
   budget_h2h.py     head-to-heads between 500k-step checkpoints and BC
   diagnose_endings.py  how games end (prizes / no Active / deck-out), game length, action mix
   plots.py          figures
