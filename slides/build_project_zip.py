@@ -27,8 +27,9 @@ REPO = "https://github.com/PreetamChamkura/cs175-ptcg-agent"
 TITLE = "Learning to Play the Pokémon Trading Card Game with Imitation Learning and Self-Play RL"
 STAGE = "presentation/project"
 OUT = "presentation/project.zip"
+SKIP = ("/__pycache__/", "/src/ptcg/data/", ".ipynb_checkpoints")
 
-README = f"""# {TITLE}
+README = """# {TITLE}
 
 CS 175 final project. Preetam Chamkura, pchamkur, pchamkur@uci.edu (solo project).
 
@@ -40,18 +41,9 @@ Challenge. A rule-based expert plays 3,000 games against itself; a pointer netwo
 fixed training budget and beats the expert 0.577 of the time over six seeds at 500k steps. Details are in
 FinalReport.pdf.
 
-## Contents
+## Files (one line each)
 
-| Path | What it is |
-|---|---|
-| `project.ipynb` | Demo notebook: dataset statistics, the main result tables and figure, and live games of the submitted agent against a random player and the rule-based expert. Runs in under a minute on a laptop CPU. |
-| `project.html` | The same notebook, already run, with all outputs. |
-| `data/weights.npz` | Weights of the submitted agent (PPO from BC, seed 0, 500k steps), for numpy-only inference. |
-| `data/expert_sample.jsonl.gz` | 300 of the 3,000 expert games (one shard; one JSON row per decision). |
-| `data/results/*.json` | Every evaluation result reported in the paper (win counts per matchup, seed and budget). |
-| `src/ptcg/` | All project code (see the table below). |
-| `src/slides/` | Scripts that build the presentation deck, the report and this zip. |
-| `src/*.sh`, `src/REPLICATION_PROTOCOL.md` | Experiment scripts, and the replication protocol committed before those runs. |
+{FILES}
 
 ## Running the notebook
 
@@ -82,21 +74,54 @@ used in the report.
 
 ## Code
 
-| Module (`src/ptcg/`) | Purpose |
-|---|---|
-| `engine.py` | ctypes wrapper for the cabt engine (many battles per process), enums, card database |
-| `obsutil.py`, `agents.py` | option references and damage estimates; random agent and rule-based expert |
-| `collect_expert.py` | expert self-play data |
-| `encoder.py`, `model.py` | observation encoder; pointer policy network with value head (PyTorch) |
-| `train_bc.py`, `policy_agent.py` | behavior cloning; plays a network as an agent |
-| `ppo.py` | PPO self-play with an opponent pool and optional reward shaping |
-| `matches.py`, `evaluate.py`, `eval_budget.py`, `budget_h2h.py`, `replicate.py`, `diagnose_endings.py` | balanced matches with Wilson intervals and every evaluation in the report |
-| `numpy_policy.py`, `export_kaggle.py` | numpy inference and the Kaggle submission archive |
-| `plots.py`, `video.py`, `gameplay_video.py` | figures and videos |
-
 All code was written for this project. Libraries used: kaggle-environments (cabt engine), PyTorch, NumPy,
 pandas, Matplotlib, Pillow, FFmpeg, python-pptx, python-docx.
 """
+
+
+DESCR = {
+    "README.md": "this file: contents, how to run, link to the GitHub repository",
+    "project.ipynb": "demo notebook: dataset statistics, main results, live games of the submitted agent (runs in about 10 s)",
+    "project.html": "the notebook already run, with all outputs",
+    "data/weights.npz": "weights of the submitted agent (PPO from BC, seed 0, 500k steps) for numpy-only inference",
+    "data/expert_sample.jsonl.gz": "300 of the 3,000 expert games, one JSON row per decision (observation, options, choice, result)",
+    "data/results/eval.json": "main grid after 1.5M steps: every agent vs random, the expert and head-to-head (500 games each)",
+    "data/results/budget_eval.json": "fixed-budget checkpoints (100k/250k/500k) vs random and the expert, per seed",
+    "data/results/budget_h2h.json": "head-to-head games between 500k-step checkpoints and BC",
+    "data/results/replication.json": "pre-registered replication on seeds 3-5: checkpoint selection and held-out test",
+    "data/results/curve_summary.json": "learning-curve win rates averaged over training-step ranges",
+    "data/results/steps_to_threshold.json": "training steps each run needed to reach 0.4/0.5/0.6 vs the expert",
+    "data/results/diagnostic_end_reasons.json": "how games end, game length and action mix for BC and 1.5M-step PPO",
+    "src/REPLICATION_PROTOCOL.md": "checkpoint-selection and test rule, committed before the replication seeds were trained",
+    "src/run_all.sh": "end-to-end pipeline: expert data, BC, PPO, evaluation, plots",
+    "src/experiments.sh": "the 1.5M-step experiment grid used in the report",
+    "src/experiments_budget.sh": "500k-step runs that keep the fixed-budget checkpoints",
+    "src/experiments_replication.sh": "fresh seeds 3-5: new BC and PPO to 750k with checkpoints every 50k",
+    "src/ptcg/__init__.py": "package marker",
+    "src/ptcg/engine.py": "ctypes wrapper for the cabt engine: battles, choices, observations, enums, card database",
+    "src/ptcg/obsutil.py": "resolves what each option refers to; damage and Energy estimates",
+    "src/ptcg/agents.py": "random agent and the rule-based expert",
+    "src/ptcg/collect_expert.py": "expert self-play in parallel workers, writes the gzipped JSON-lines dataset",
+    "src/ptcg/encoder.py": "observation to state arrays and one feature row per legal option (plus STOP)",
+    "src/ptcg/model.py": "pointer policy network with value head (PyTorch)",
+    "src/ptcg/train_bc.py": "behavior cloning with an 80/10/10 split by game",
+    "src/ptcg/policy_agent.py": "plays a trained network as an agent; multi-card choices as sub-picks",
+    "src/ptcg/ppo.py": "PPO self-play: rollout workers, opponent pool, GAE, optional reward shaping",
+    "src/ptcg/matches.py": "balanced parallel matches and 95% Wilson intervals",
+    "src/ptcg/evaluate.py": "final evaluation matrix (writes eval.json)",
+    "src/ptcg/eval_budget.py": "500-game evaluation of the fixed-budget checkpoints and its figure",
+    "src/ptcg/budget_h2h.py": "head-to-heads between 500k-step checkpoints and BC",
+    "src/ptcg/replicate.py": "pre-registered checkpoint selection and held-out test",
+    "src/ptcg/diagnose_endings.py": "how games end, game length and action mix",
+    "src/ptcg/plots.py": "learning curves and result figures",
+    "src/ptcg/numpy_policy.py": "numpy re-implementation of the policy for the Kaggle runtime",
+    "src/ptcg/export_kaggle.py": "builds the Kaggle submission archive",
+    "src/ptcg/video.py": "animated results video",
+    "src/ptcg/gameplay_video.py": "records and draws one full game turn by turn (no card names)",
+    "src/slides/build_deck.py": "builds the presentation deck",
+    "src/slides/build_report.py": "builds the final report from the course template",
+    "src/slides/build_project_zip.py": "builds this zip and runs the notebook",
+}
 
 
 def md(s):
@@ -299,7 +324,7 @@ def build():
     shutil.copy("submission/weights.npz", f"{STAGE}/data/weights.npz")
     shutil.copy("data/expert/expert_00.jsonl.gz", f"{STAGE}/data/expert_sample.jsonl.gz")
     with open(f"{STAGE}/README.md", "w") as f:
-        f.write(README)
+        f.write(README)  # placeholder until the file list is known
 
     nb = nbformat.v4.new_notebook(cells=CELLS)
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
@@ -311,9 +336,17 @@ def build():
     with open(f"{STAGE}/project.html", "w") as f:
         f.write(html)
 
+    files = sorted(os.path.relpath(os.path.join(r, n), STAGE) for r, _, ns in os.walk(STAGE) for n in ns
+                   if not any(x in os.path.join(r, n) for x in SKIP))
+    missing = [f for f in files if f not in DESCR]
+    assert not missing, f"no README line for {missing}"
+    with open(f"{STAGE}/README.md", "w") as f:
+        f.write(README.replace("{TITLE}", TITLE).replace("{REPO}", REPO).replace(
+            "{FILES}", "\n".join(f"- `{x}`: {DESCR[x]}" for x in files)))
+
     if os.path.exists(OUT):
         os.remove(OUT)
-    skip = ("/__pycache__/", "/src/ptcg/data/", ".ipynb_checkpoints")
+    skip = SKIP
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(STAGE):
             for name in sorted(files):

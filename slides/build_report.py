@@ -35,6 +35,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 from ptcg.plots import COLORS, GRID, INK, INK2, SURFACE, _style  # noqa: E402
 
 OUT = "presentation/report"
+TITLE = "Learning to Play the Pokémon Trading Card Game with Imitation Learning and Self-Play RL"
 BLUE = COLORS["PPO from BC"]
 plt.rcParams["font.family"] = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
 
@@ -310,7 +311,7 @@ def build(template, out):
     ten = sum(n >= 10 for n in S["n_opt"]) / S["n"]
 
     R = Report(template)
-    R.fill_header("Learning to Play the Pokémon Trading Card Game with Imitation Learning and Self-Play RL",
+    R.fill_header(TITLE,
                   None, "Preetam Chamkura, pchamkur, pchamkur@uci.edu (solo project)")
     R.page_numbers()
 
@@ -395,10 +396,6 @@ def build(template, out):
              ["Decisions that pick several cards", f"{S['multi']:.1%}"],
              ["Games won by the player going first", "65.3%"]],
             [3.0, 3.0], "Statistics of the expert dataset (3,000 games of the expert against itself).")
-    R.figure(F["data"], 6.3,
-             "The expert dataset. (a) The number of legal options varies widely, so the policy must score a "
-             "variable-length list. (b) Most decisions are free-choice turn actions; the rest are follow-up "
-             "selections such as which card to take from the deck.")
     R.para(
         "Three properties of the data shaped the method. First, the action set changes size and meaning at every "
         "decision, which rules out a fixed output layer (Section 4.2). Second, the expert breaks ties randomly "
@@ -407,6 +404,10 @@ def build(template, out):
         "counts a prediction as correct when the chosen option has the same features and card ids as the expert's. "
         "Third, going first is worth about 30 points of win rate (65.3% here, 0.67 vs 0.37 in the evaluation "
         "mirror), so every evaluation balances who goes first exactly.")
+    R.figure(F["data"], 6.3,
+             "The expert dataset. (a) The number of legal options varies widely, so the policy must score a "
+             "variable-length list. (b) Most decisions are free-choice turn actions; the rest are follow-up "
+             "selections such as which card to take from the deck.")
 
     # 4
     R.heading("4. Description of Technical Approach")
@@ -486,10 +487,11 @@ def build(template, out):
               "figures, results and gameplay videos, slides and this report"]],
             [2.4, 4.1], "Project modules.", size=8.5)
     R.para(
-        "**(b) Code by others.** The cabt game engine and kaggle-environments package (Kaggle and The Pokémon "
-        "Company, used under the competition rules) [13]; PyTorch for the network and training; NumPy for arrays and "
-        "the Kaggle agent's inference; Matplotlib and Pillow for figures and video frames; FFmpeg for video "
-        "encoding; python-pptx and python-docx for the slides and this report. No external datasets were used.")
+        "**(b) Code by others.** The cabt game engine in kaggle-environments 1.33.3 (Kaggle and The Pokémon "
+        "Company, used under the competition rules) [13]; PyTorch 2.14 for the network and training; NumPy 2.5 for "
+        "arrays and the Kaggle agent's inference; Matplotlib 3.11 and Pillow 12.3 for figures and video frames; "
+        "FFmpeg 8.0 for video encoding; python-pptx 1.0 and python-docx 1.2 for the slides and this report. All "
+        "were used as libraries, unmodified. No external datasets were used.")
 
     # 6
     R.heading("6. Experiments and Evaluation")
@@ -578,6 +580,9 @@ def build(template, out):
         "cards from a learned model, is a natural way to go beyond the expert. More broadly, a cheap scripted "
         "expert plus imitation-then-RL is a practical recipe for games with large, changing action sets.")
 
+    R.heading("8. Individual Contribution")
+    R.para("This project was done solo: all of the work described in this report is my own.")
+
     # references
     R.heading("References")
     refs = [
@@ -662,7 +667,34 @@ def build(template, out):
             [1.8, 2.5, 2.2], "Deviations from the proposal.", size=8.5)
 
     R.save(out)
+    individual_contribution(os.path.join(OUT, "IndividualContribution_pchamkur.pdf"))
     return out
+
+
+def individual_contribution(path):
+    """The separate half-page the course asks each student to submit."""
+    import pymupdf
+    fonts = "/Applications/Microsoft Word.app/Contents/Resources/DFonts/"
+    reg, bold = fonts + "Calibri.ttf", fonts + "Calibrib.ttf"
+    if not os.path.exists(reg):
+        reg = bold = None
+    doc = pymupdf.open()
+    page = doc.new_page(width=612, height=792)
+    y = 72
+    for text, size, b in (("Individual Contribution", 14, True),
+                          ("CS 175 Final Project: " + TITLE, 11, False),
+                          ("Preetam Chamkura, pchamkur, pchamkur@uci.edu", 11, False),
+                          ("", 11, False),
+                          ("This project was done solo: all of the work described in the final report is my own.", 11,
+                           False)):
+        if text:
+            kw = dict(fontfile=bold if b else reg, fontname="cb" if b else "cr") if reg else dict(
+                fontname="hebo" if b else "helv")
+            spare = page.insert_textbox(pymupdf.Rect(72, y, 540, y + 200), text, fontsize=size, **kw)
+            y += 200 - spare + (10 if b else 4)
+        else:
+            y += size
+    doc.save(path)
 
 
 def main():
