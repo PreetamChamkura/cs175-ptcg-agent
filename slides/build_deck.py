@@ -492,7 +492,7 @@ def build(D, figs, path):
                 "for it, so I wrote one. The last two came from results: the first PPO runs collapsed, and the long "
                 "runs lost their gains, so I added fixed-budget checkpoints and a pre-registered replication.")
     table(s, L, 2.0, CW, [["Proposal", "What changed", "Why"],
-                          ["one official sample deck", "The simulator's own sample deck (Stage 1 ex)",
+                          ["The proposal's sample deck", "The sample deck that ships with the simulator",
                            "Only official deck list in the environment"],
                           ["Use the provided rule-based agent", "Wrote a rule-based expert", "No expert ships for this deck"],
                           ["About 0.5M parameters", "721k parameters", "Card-embedding table and move encoder"],
