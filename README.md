@@ -51,16 +51,24 @@ slides/build_report.py  final report from the course Word template (output in pr
 slides/build_project_zip.py  project.zip for the course submission: README, demo notebook + HTML, data sample, src/
 notebook/project.ipynb  demo notebook, already run: dataset statistics, main results, live games of the submitted agent
 notebook/project.html   the same notebook as a web page
+notebook/data/          what the notebook reads: the submitted agent's weights, 300 expert games, result tables
 ```
 
 ## Demo notebook
 
 [`notebook/project.ipynb`](notebook/project.ipynb) is saved with all its outputs, so it can be read on
 GitHub without running it ([`notebook/project.html`](notebook/project.html) is the same page as HTML).
-To run it, use the copy in the course submission's `project.zip`: there it sits next to the data it reads
-(a 300-game expert sample and the trained weights), which are not in this repository because they are
-generated from the engine's card data. Unzip, then run `jupyter notebook project.ipynb` inside `project/`;
-it takes about 10 seconds.
+To run it (about 10 seconds, no GPU or PyTorch needed):
+
+```bash
+pip install kaggle-environments==1.33.3 numpy pandas matplotlib jupyter
+cd notebook && jupyter notebook project.ipynb
+```
+
+`notebook/data/` holds the submitted agent's network weights (PPO from BC, seed 0, 500k steps), a 300-game
+sample of the expert dataset (one JSON row per decision: observation, legal options, the expert's choice,
+the result) and copies of the result tables. The weights leave out the per-card feature table; like the
+card database, it is rebuilt from the engine on first import.
 
 ## Setup
 

@@ -1,0 +1,50 @@
+{
+ "0.4": {
+  "PPO from BC": [
+   0,
+   0,
+   0
+  ],
+  "PPO scratch": [
+   23516,
+   30489,
+   30670
+  ],
+  "PPO scratch + shaping": [
+   31892,
+   14924
+  ]
+ },
+ "0.5": {
+  "PPO from BC": [
+   64383,
+   0,
+   14619
+  ],
+  "PPO scratch": [
+   155483,
+   103610,
+   204343
+  ],
+  "PPO scratch + shaping": [
+   62907,
+   104283
+  ]
+ },
+ "0.6": {
+  "PPO from BC": [
+   155993,
+   456996,
+   null
+  ],
+  "PPO scratch": [
+   null,
+   null,
+   null
+  ],
+  "PPO scratch + shaping": [
+   null,
+   null
+  ]
+ }
+}

@@ -20,6 +20,7 @@ import time
 import zipfile
 
 import nbformat
+import numpy as np
 from nbclient import NotebookClient
 from nbconvert import HTMLExporter
 
@@ -150,7 +151,7 @@ and HP only, following the competition rules.
     code("""
 import gzip, json, math, os, sys, time, collections, random
 T0 = time.time()
-sys.path.insert(0, os.path.abspath("src"))
+sys.path.insert(0, os.path.abspath("src" if os.path.isdir("src") else ".."))   # project.zip or the GitHub repo
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -321,7 +322,10 @@ def build():
         shutil.copy(f, f"{STAGE}/src/")
     for f in glob.glob("results/*.json"):
         shutil.copy(f, f"{STAGE}/data/results/")
-    shutil.copy("submission/weights.npz", f"{STAGE}/data/weights.npz")
+    # network weights only: the export also stores a per-card feature table ("static"), which is engine card
+    # data and is rebuilt from the engine at run time anyway, so it is left out of anything published
+    w = np.load("submission/weights.npz")
+    np.savez_compressed(f"{STAGE}/data/weights.npz", **{k: w[k] for k in w.files if k != "static"})
     shutil.copy("data/expert/expert_00.jsonl.gz", f"{STAGE}/data/expert_sample.jsonl.gz")
     with open(f"{STAGE}/README.md", "w") as f:
         f.write(README)  # placeholder until the file list is known
@@ -356,11 +360,13 @@ def build():
                 z.write(p, os.path.join("project", os.path.relpath(p, STAGE)))
     print("wrote", OUT, f"{os.path.getsize(OUT) / 1e6:.2f} MB")
 
-    # the same executed notebook, committed to the repository (its data files are only in project.zip)
+    # the same executed notebook and its data, committed to the repository under notebook/
+    shutil.rmtree("notebook/data", ignore_errors=True)
     os.makedirs("notebook", exist_ok=True)
     for name in ("project.ipynb", "project.html"):
         shutil.copy(f"{STAGE}/{name}", f"notebook/{name}")
-    print("copied the notebook to notebook/")
+    shutil.copytree(f"{STAGE}/data", "notebook/data")
+    print("copied the notebook and its data to notebook/")
 
 
 if __name__ == "__main__":

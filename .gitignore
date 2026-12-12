@@ -2,10 +2,11 @@
 scratch/
 __pycache__/
 *.pyc
-# engine card data and generated datasets are not redistributed (competition rules)
+# engine card data and the full generated datasets are not redistributed (competition rules);
+# notebook/data/ holds only the demo's weights (no card table), a 300-game sample and result tables
 ptcg/data/
 runs/
-data/
+/data/
 submission/
 submission.tar.gz
 
