@@ -49,7 +49,18 @@ REPORT.md           results, figures and discussion
 slides/build_deck.py  final-presentation deck (.pptx for Google Slides; output in presentation/deck/)
 slides/build_report.py  final report from the course Word template (output in presentation/report/)
 slides/build_project_zip.py  project.zip for the course submission: README, demo notebook + HTML, data sample, src/
+notebook/project.ipynb  demo notebook, already run: dataset statistics, main results, live games of the submitted agent
+notebook/project.html   the same notebook as a web page
 ```
+
+## Demo notebook
+
+[`notebook/project.ipynb`](notebook/project.ipynb) is saved with all its outputs, so it can be read on
+GitHub without running it ([`notebook/project.html`](notebook/project.html) is the same page as HTML).
+To run it, use the copy in the course submission's `project.zip`: there it sits next to the data it reads
+(a 300-game expert sample and the trained weights), which are not in this repository because they are
+generated from the engine's card data. Unzip, then run `jupyter notebook project.ipynb` inside `project/`;
+it takes about 10 seconds.
 
 ## Setup
 

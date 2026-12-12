@@ -356,6 +356,12 @@ def build():
                 z.write(p, os.path.join("project", os.path.relpath(p, STAGE)))
     print("wrote", OUT, f"{os.path.getsize(OUT) / 1e6:.2f} MB")
 
+    # the same executed notebook, committed to the repository (its data files are only in project.zip)
+    os.makedirs("notebook", exist_ok=True)
+    for name in ("project.ipynb", "project.html"):
+        shutil.copy(f"{STAGE}/{name}", f"notebook/{name}")
+    print("copied the notebook to notebook/")
+
 
 if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
